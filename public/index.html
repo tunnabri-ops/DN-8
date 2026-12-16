@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DN-8 — negotiate by written quote</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --ink:#16181d; --muted:#5b6270; --line:#dde1e8; --accent:#0f6b4f; --warn:#9a5b00; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121418; --card:#1b1e24; --ink:#eceef2; --muted:#9aa3b2; --line:#2c3038; --accent:#3ecf9b; --warn:#e0a44a; --bad:#ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header, main { max-width: 980px; margin: 0 auto; padding: 20px; }
+  header { padding-bottom: 4px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 130px; resize: vertical; }
+  button { margin-top: 14px; padding: 9px 16px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button { color: #06231a; } }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .out { margin-top: 14px; white-space: pre-wrap; word-break: break-word; }
+  .big { font-size: 24px; font-weight: 700; }
+  .muted { color: var(--muted); } .warn { color: var(--warn); } .bad { color: var(--bad); } .good { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .rules span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  footer { max-width: 980px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DN-8</h1>
+  <p class="sub">Negotiate a vehicle purchase as a written, multi-dealer comparison — not a showroom conversation. Paste a dealer quote, compare true out-the-door totals, strip junk fees, and draft the next email. Everything runs locally; nothing is sent anywhere.</p>
+  <div class="rules"><span>Email only</span><span>Out-the-door totals only</span><span>Price, then trade, then financing</span><span>Nothing counts until it is in writing</span></div>
+</header>
+<main>
+  <div class="grid">
+    <section>
+      <h2>1. Paste a dealer quote</h2>
+      <label for="dealer">Dealer name</label>
+      <input id="dealer" placeholder="Riverside Auto">
+      <label for="quoteText">Quote text (one labelled amount per line works best)</label>
+      <textarea id="quoteText" placeholder="MSRP: $36,480&#10;Selling price: $34,150&#10;Manufacturer rebate: -$750&#10;Documentation fee: $249&#10;Title and registration: $285&#10;Tax: $2,205.71&#10;Out-the-door total: $36,139.71"></textarea>
+      <button id="analyseBtn">Analyse quote</button>
+      <div class="out" id="analyseOut" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>2. Compare the campaign</h2>
+      <p class="muted">Loads the bundled example campaign (invented dealers) so you can see the scorecard shape. Use the CLI for your own campaign file.</p>
+      <label for="target">Target out-the-door ($)</label>
+      <input id="target" type="number" value="35200">
+      <button id="compareBtn">Compare example quotes</button>
+      <div class="out" id="compareOut" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>3. Payment-packing check</h2>
+      <div class="row">
+        <div><label for="pay">Quoted payment ($/month)</label><input id="pay" type="number" value="589"></div>
+        <div><label for="term">Term (months)</label><input id="term" type="number" value="72"></div>
+        <div><label for="apr">APR (%)</label><input id="apr" type="number" step="0.1" value="7.9"></div>
+        <div><label for="otd">Agreed out-the-door ($)</label><input id="otd" type="number" value="36140"></div>
+        <div><label for="down">Down payment ($)</label><input id="down" type="number" value="3000"></div>
+        <div><label for="tradeEq">Trade equity ($)</label><input id="tradeEq" type="number" value="0"></div>
+      </div>
+      <button id="payBtn">Check the payment</button>
+      <div class="out" id="payOut" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>4. Draft the next email</h2>
+      <label for="kind">Draft</label>
+      <select id="kind">
+        <option value="outreach">Outreach — request itemised quotes</option>
+        <option value="counter">Counter — beat the leading total</option>
+        <option value="round-robin">Final round for every dealer</option>
+        <option value="fee-removal">Remove the add-on fees</option>
+        <option value="trade-separate">Trade-in, as its own negotiation</option>
+        <option value="closing">Confirm before travelling in</option>
+      </select>
+      <div class="row">
+        <div><label for="vehicle">Vehicle</label><input id="vehicle" value="2026 Example Hybrid XLE AWD"></div>
+        <div><label for="emailDealer">Dealer</label><input id="emailDealer" value="Northgate Motors"></div>
+        <div><label for="best">Best total so far ($)</label><input id="best" type="number" value="36140"></div>
+        <div><label for="ask">Your ask ($)</label><input id="ask" type="number" value="35200"></div>
+      </div>
+      <button id="emailBtn">Draft email</button>
+      <div class="out" id="emailOut" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>5. Spot the pressure</h2>
+      <label for="tacticsText">Paste a dealer message</label>
+      <textarea id="tacticsText" placeholder="Great news, we can do $589 per month if you come in today — my manager approved it, but another buyer is looking at the same car."></textarea>
+      <button id="tacticsBtn">Detect tactics</button>
+      <div class="out" id="tacticsOut" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>6. VIN check</h2>
+      <label for="vin">VIN from the quote</label>
+      <input id="vin" placeholder="17 characters">
+      <button id="vinBtn">Check VIN</button>
+      <div class="out" id="vinOut" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<footer>DN-8 drafts and calculates only — it never contacts a dealer or sends email. Incentives change monthly by region; verify current programmes on the manufacturer&rsquo;s own offers page. Read every line of the final paperwork against the agreed quote before signing.</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n === null || n === undefined ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function post(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function show(id, html) { $(id).innerHTML = html; }
+function fail(id, error) { show(id, '<span class="bad">' + esc(error.message) + '</span>'); }
+
+$('analyseBtn').onclick = async () => {
+  try {
+    const { analysis } = await post('/api/parse', { text: $('quoteText').value, dealer: $('dealer').value || undefined });
+    const fees = analysis.fees.map((f) =>
+      '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.kind) + '</td><td class="num">' + fmt(f.amount) + '</td></tr>').join('');
+    const findings = analysis.findings.map((f) =>
+      '<div class="' + (f.severity === 'error' ? 'bad' : f.severity === 'warning' ? 'warn' : 'muted') + '">' + esc(f.message) + '</div>').join('');
+    show('analyseOut',
+      '<div class="big">' + fmt(analysis.outTheDoor) + '</div>' +
+      '<div class="muted">Out the door · quote score ' + analysis.score + '/100 · junk fees ' + fmt(analysis.junkFees) + '</div>' +
+      (fees ? '<table><tr><th>Fee</th><th>Kind</th><th class="num">Amount</th></tr>' + fees + '</table>' : '') + findings);
+  } catch (e) { fail('analyseOut', e); }
+};
+
+$('compareBtn').onclick = async () => {
+  try {
+    const campaign = await (await fetch('/api/example')).json();
+    const result = await post('/api/compare', { quotes: campaign.quotes, target: Number($('target').value) || undefined });
+    const rows = result.ranked.map((r) =>
+      '<tr><td>' + r.rank + '</td><td>' + esc(r.dealer) + '</td><td class="num">' + fmt(r.outTheDoor) + '</td>' +
+      '<td class="num">' + (r.vsBest ? '+' + fmt(r.vsBest) : '—') + '</td><td class="num">' + fmt(r.junkFees) + '</td>' +
+      '<td class="num">' + (r.nextAsk !== null ? fmt(r.nextAsk) : '—') + '</td></tr>').join('');
+    const unpriced = result.unpriced.map((u) => '<div class="warn">' + esc(u.dealer) + ' is not comparable yet (score ' + u.score + '/100).</div>').join('');
+    show('compareOut',
+      '<table><tr><th>#</th><th>Dealer</th><th class="num">Out the door</th><th class="num">vs best</th><th class="num">Junk fees</th><th class="num">Next ask</th></tr>' + rows + '</table>' +
+      '<div class="muted">Spread best-to-worst ' + fmt(result.spread) + ' · median ' + fmt(result.median) +
+      (result.targetMet === null ? '' : result.targetMet ? ' · <span class="good">target met</span>' : ' · target not met yet') + '</div>' + unpriced);
+  } catch (e) { fail('compareOut', e); }
+};
+
+$('payBtn').onclick = async () => {
+  try {
+    const r = await post('/api/payment-check', {
+      monthlyPayment: Number($('pay').value), termMonths: Number($('term').value), apr: Number($('apr').value),
+      outTheDoor: Number($('otd').value), downPayment: Number($('down').value), tradeEquity: Number($('tradeEq').value),
+    });
+    show('payOut', '<div>Implied amount financed: <strong>' + fmt(r.impliedFinanced) + '</strong>' +
+      (r.expectedFinanced !== null ? ' · expected ' + fmt(r.expectedFinanced) : '') + '</div>' +
+      '<div class="' + (r.packedAmount > 100 ? 'bad' : 'good') + '">' + esc(r.verdict) + '</div>');
+  } catch (e) { fail('payOut', e); }
+};
+
+$('emailBtn').onclick = async () => {
+  try {
+    const draft = await post('/api/email', {
+      kind: $('kind').value, vehicle: $('vehicle').value, dealer: $('emailDealer').value,
+      bestTotal: Number($('best').value), askTotal: Number($('ask').value),
+    });
+    show('emailOut', '<strong>Subject: ' + esc(draft.subject) + '</strong>\n\n' + esc(draft.body));
+  } catch (e) { fail('emailOut', e); }
+};
+
+$('tacticsBtn').onclick = async () => {
+  try {
+    const { tactics } = await post('/api/tactics', { text: $('tacticsText').value });
+    show('tacticsOut', tactics.length
+      ? tactics.map((t) => '<div><strong>' + esc(t.name) + '</strong><br><span class="muted">Counter: ' + esc(t.counter) + '</span></div>').join('')
+      : '<span class="good">No known pressure tactics detected.</span>');
+  } catch (e) { fail('tacticsOut', e); }
+};
+
+$('vinBtn').onclick = async () => {
+  try {
+    const r = await post('/api/vin', { vin: $('vin').value });
+    show('vinOut', '<div class="' + (r.valid ? 'good' : 'bad') + '">' + esc(r.vin) + ': ' +
+      (r.valid ? 'valid check digit' : 'problems found') + (r.modelYear ? ', model year ' + r.modelYear : '') + '</div>' +
+      r.problems.map((p) => '<div class="warn">' + esc(p) + '</div>').join('') +
+      '<div class="muted">' + esc(r.note) + '</div>');
+  } catch (e) { fail('vinOut', e); }
+};
+</script>
+</body>
+</html>
