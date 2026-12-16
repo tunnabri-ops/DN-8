@@ -1,0 +1,10 @@
+Riverside Auto — written quote
+Vehicle: 2026 Example Hybrid XLE AWD
+VIN: 1HGCM82633A004352
+MSRP: $36,480
+Selling price: $34,150
+Manufacturer rebate: -$750
+Documentation fee: $249
+Title and registration: $285
+Tax: $2,205.71
+Out-the-door total: $36,139.71
